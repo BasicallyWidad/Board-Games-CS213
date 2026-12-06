@@ -2,7 +2,7 @@
 #include "Infinity_XO_Game.h"
 #include <iostream>
 
-void play_xo() {
+void play_infinite_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
     auto players = ui->setup_players();
@@ -31,7 +31,7 @@ int main() {
 
         switch (choice) {
         case 1:
-            play_xo();
+            play_infinite_xo();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
