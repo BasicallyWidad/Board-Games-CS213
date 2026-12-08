@@ -37,9 +37,12 @@ bool NumericalTicTacToeBoard::update_board(const bgf::Move<int>& move) {
 bool NumericalTicTacToeBoard::is_win(const bgf::Player<int>& player) const {
     if (last_number == 0)
         return false;
+
     bool player_is_odd = (player.get_symbol() == 1);
+
     if ((last_number % 2 == 1) != player_is_odd)
         return false;
+
     const int lines[8][3][2] = {
         {{0,0}, {0,1}, {0,2}},
         {{1,0}, {1,1}, {1,2}},
@@ -50,19 +53,29 @@ bool NumericalTicTacToeBoard::is_win(const bgf::Player<int>& player) const {
         {{0,0}, {1,1}, {2,2}},
         {{0,2}, {1,1}, {2,0}}
     };
+
     for (int i = 0; i < 8; i++) {
         int sum = 0;
         bool contains_last_move = false;
+        bool complete = true;
+
         for (int j = 0; j < 3; j++) {
             int x = lines[i][j][0];
             int y = lines[i][j][1];
+
+            if (board[x][y] == 0)
+                complete = false;
+
             sum += board[x][y];
+
             if (x == last_x && y == last_y)
                 contains_last_move = true;
         }
-        if (sum == 15 && contains_last_move)
+
+        if (sum == 15 && contains_last_move && complete)
             return true;
     }
+
     return false;
 }
 
