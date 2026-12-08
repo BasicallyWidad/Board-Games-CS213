@@ -1,0 +1,26 @@
+// File with team details and who did which part of the code
+SECTION:       S31,S32
+
+ZIP_FILE:      A3_S31_S32_Part1_Esraa_Habiba_Majd_Widad_20250081_20250186_20253013_20253076.zip
+
+ID1:           20250081
+NAME1:         Esraa Saied Abdelsalam
+EMAIL1:        20250081@stud.fci-cu.edu.eg
+FILES1:        main.cpp, README / Report / PDF
+
+ID2:           20250186
+NAME2:         Habiba Saad Abdelkareem
+EMAIL2:        20250186@stud.fci-cu.edu.eg
+FILES2:        Numerical_Tic_Tac_Toe.h, Numerical_Tic_Tac_Toe.cpp
+
+ID3:           20253013
+NAME3:         Majd Abdalla Mohamed Omer
+EMAIL3:        20253013@stud.fci-cu.edu.eg
+FILES3:        UML Class Diagram, Framework Documentation
+
+ID4:           20253076
+NAME4:         Widad Amir Abdalkhalig Abbas
+EMAIL4:        20253076@stud.fci-cu.edu.eg
+FILES4:        Infinity_XO_Game.h, Infinity_XO_Game.cpp
+
+GITHUB:        https://github.com/BasicallyWidad/Board-Games-CS213
