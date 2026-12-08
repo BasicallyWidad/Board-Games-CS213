@@ -1,9 +1,9 @@
 #include "BoardGame_Framework.h"
 #include "Infinity_XO.h"
-#include "Numerical_XO.cpp"
+#include "Numerical_XO.h"
 #include <iostream>
 
-void play_infinite_xo() {
+void play_infinity_xo() {
     auto ui = std::make_shared<InfinityConsoleUI>();
     auto board = std::make_shared<InfinityBoard>();
     auto players = ui->setup_players();
@@ -13,8 +13,8 @@ void play_infinite_xo() {
 }
 
 void play_numerical_xo() {
-    auto board = make_shared<NumericalTicTacToeBoard>();
-    auto ui = make_shared<NumericalTicTacToeUI>();
+    auto board = std::make_shared<NumericalTicTacToeBoard>();
+    auto ui = std::make_shared<NumericalTicTacToeUI>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<int> game(board, players, ui);
@@ -42,7 +42,7 @@ int main() {
 
         switch (choice) {
         case 1:
-            play_infinite_xo();
+            play_infinity_xo();
             break;
         case 2:
             play_numerical_xo();
