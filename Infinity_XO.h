@@ -6,15 +6,15 @@
 #include <optional>
 #include <string>
 #include <vector>
-#include <deque>
+#include <queue>
 
 
-class XOBoard : public bgf::Board<char> {
+class InfinityBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
 
 public:
-    XOBoard();
+    InfinityBoard();
 
     bool update_board(const bgf::Move<char>& move) override;
     bool undo_move(const bgf::Move<char>& move) override;
@@ -25,13 +25,13 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
     static constexpr int MAX_MARKS_PER_PLAYER = 3;
-    std::deque<bgf::Move<char>> x_marks;
-    std::deque<bgf::Move<char>> o_marks;
+    std::queue<bgf::Move<char>> x_marks;
+    std::queue<bgf::Move<char>> o_marks;
 };
 
-class XOConsoleUI : public bgf::ConsoleUI<char> {
+class InfinityConsoleUI : public bgf::ConsoleUI<char> {
 public:
-    XOConsoleUI();
+    InfinityConsoleUI();
 
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;

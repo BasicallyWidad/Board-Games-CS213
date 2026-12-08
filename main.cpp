@@ -1,11 +1,11 @@
 #include "BoardGame_Framework.h"
-#include "Infinity_XO_Game.h"
-#include "Numerical_XO.h"
+#include "Infinity_XO.h"
+#include "Numerical_XO.cpp"
 #include <iostream>
 
 void play_infinite_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
+    auto ui = std::make_shared<InfinityConsoleUI>();
+    auto board = std::make_shared<InfinityBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -45,7 +45,7 @@ int main() {
             play_infinite_xo();
             break;
         case 2:
-            play_infinite_xo();
+            play_numerical_xo();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
