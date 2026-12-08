@@ -89,6 +89,9 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> XOConsoleUI::setup_players() {
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            std::cout << "No AI is available for this game. Defaulting to Human player.\n";
+            return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);

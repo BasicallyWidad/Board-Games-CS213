@@ -1,5 +1,6 @@
 #include "BoardGame_Framework.h"
 #include "Infinity_XO_Game.h"
+#include "Numerical_XO.h"
 #include <iostream>
 
 void play_infinite_xo() {
@@ -11,12 +12,22 @@ void play_infinite_xo() {
     game.run();
 }
 
+void play_numerical_xo() {
+    auto board = make_shared<NumericalTicTacToeBoard>();
+    auto ui = make_shared<NumericalTicTacToeUI>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<int> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
             << "1. Infinity X-O (3x3)\n"
+            << "2. Numerical X-O (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -31,6 +42,9 @@ int main() {
 
         switch (choice) {
         case 1:
+            play_infinite_xo();
+            break;
+        case 2:
             play_infinite_xo();
             break;
         default:
