@@ -1,6 +1,7 @@
 #include "BoardGame_Framework.h"
 #include "Infinity_XO.h"
 #include "Numerical_XO.h"
+#include "4x4_XO.h"
 #include <iostream>
 
 void play_infinity_xo() {
@@ -21,6 +22,15 @@ void play_numerical_xo() {
     game.run();
 }
 
+void play_4x4_xo() {
+    auto ui = std::make_shared<XO4x4ConsoleUI>();
+    auto board = std::make_shared<XO4x4Board>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -28,6 +38,7 @@ int main() {
             << "==============================\n"
             << "1. Infinity X-O (3x3)\n"
             << "2. Numerical X-O (3x3)\n"
+            << "3. X-O (4x4)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -46,6 +57,9 @@ int main() {
             break;
         case 2:
             play_numerical_xo();
+            break;
+        case 3:
+            play_4x4_xo();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
