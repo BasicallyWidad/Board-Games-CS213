@@ -2,6 +2,7 @@
 #include "Infinity_XO.h"
 #include "Numerical_XO.h"
 #include "4x4_XO.h"
+#include "pyramid_XO.h"
 #include <iostream>
 
 void play_infinity_xo() {
@@ -25,6 +26,15 @@ void play_numerical_xo() {
 void play_4x4_xo() {
     auto ui = std::make_shared<XO4x4ConsoleUI>();
     auto board = std::make_shared<XO4x4Board>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_pyramid_xo() {
+    auto ui = std::make_shared<pyramidConsoleUI>();
+    auto board = std::make_shared<pyramidBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -60,6 +70,9 @@ int main() {
             break;
         case 3:
             play_4x4_xo();
+            break;
+        case 4:
+            play_pyramid_xo();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
