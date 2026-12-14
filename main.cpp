@@ -49,6 +49,7 @@ int main() {
             << "1. Infinity X-O (3x3)\n"
             << "2. Numerical X-O (3x3)\n"
             << "3. X-O (4x4)\n"
+            << "4. Pyramid X-O \n"
             << "0. Exit\n"
             << "Choose a game: ";
 
