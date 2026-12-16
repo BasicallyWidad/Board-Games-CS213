@@ -39,7 +39,7 @@ bool DiamondBoard::is_win(const Player<char>& player) const{
 				bool ok = true;
 		for (int k = 0; k < len; k++) {
 			int rr = r + k * dr[d], cc = c + k * dc[d];
-			if (!in_bounds(rr, cc) || board[rr][cc] == '#') ok = false;
+			if (!in_bounds(rr, cc) || board[rr][cc]!=s)ok = false;
 		}
 		if (ok) return true;
 		}
@@ -65,8 +65,8 @@ unique_ptr<Board<char>> DiamondBoard::clone() const {
 }
 vector <Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
 	vector<Move<char>> moves;
-	for (int i = 0; i < 5; i++)
-		for (int j = 0; j < 5; j++)
+	for (int i = 0; i < 7; i++)
+		for (int j = 0; j < 7; j++)
 			if (board[i][j] == ' ')
 				moves.emplace_back(i, j, symbol);
 	return moves;
@@ -80,8 +80,8 @@ int DiamondAI::evaluate(const Board<char>& b) const {
 	int score = 0;
 	for (int d = 0; d < 4; d++)
 		for (int len = 3; len <= 4; len++)
-			for (int r = 0; r < 5; r++)
-				for (int c = 0; c < 5; c++) {
+			for (int r = 0; r < 7; r++)
+				for (int c = 0; c < 7; c++) {
 					int mine = 0, theirs = 0;
 					bool inside = true;
 					for (int k = 0; k < len; k++) {
@@ -187,4 +187,3 @@ optional <Move<char>>  DiamondUI::get_human_move(const Player<char>& player) {
 	}
 	return Move<char>(x, y, player.get_symbol());
 }
-			

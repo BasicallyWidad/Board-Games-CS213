@@ -12,8 +12,6 @@ using namespace bgf;
 class DiamondBoard : public Board<char> {
 private:
 	static constexpr int PLAYED_CELLS = 25;
-	bool has_segment(char s, int r, int c, int dr, int dc, int len)const;
-	bool has_line_in_direction(char s, int d, int len)const;
 public:
 	DiamondBoard();
 	bool update_board(const Move<char>& move) override;
