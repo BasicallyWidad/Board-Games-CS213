@@ -1,7 +1,7 @@
 // File with team details and who did which part of the code
 SECTION:       S31,S32
 
-ZIP_FILE:      A3_S31_S32_Part1_Esraa_Habiba_Majd_Widad_20250081_20250186_20253013_20253076.zip
+ZIP_FILE:      A3_S31_Part1_Mohamed_20250081_20250186_20253013_20253076.zip
 
 ID1:           20250081
 NAME1:         Esraa Saied Abdelsalam
@@ -24,3 +24,5 @@ EMAIL4:        20253076@stud.fci-cu.edu.eg
 FILES4:        Infinity_XO_Game.h, Infinity_XO_Game.cpp
 
 GITHUB:        https://github.com/BasicallyWidad/Board-Games-CS213
+VIDEO_DESIGN:
+VIDEO_GUI:
