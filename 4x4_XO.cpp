@@ -47,7 +47,26 @@ bool XO4x4Board::update_board(const bgf::Move<char>& move) {
 }
 
 bool XO4x4Board::undo_move(const bgf::Move<char>& move) {
-    return false;
+    if (!move.has_origin()) {
+        return false;
+    }
+
+    int x_coord = *move.get_from_x();
+    int y_coord = *move.get_from_y();
+    int x = move.get_x();
+    int y = move.get_y();
+    char sym = move.get_symbol();
+
+    if (!in_bounds(x, y) || !in_bounds(x_coord, y_coord)) {
+        return false;
+    }
+    if (board[x][y] != sym || board[x_coord][y_coord] != BLANK) {
+        return false;
+    }
+
+    board[x][y] = BLANK;
+    board[x_coord][y_coord] = sym;
+    return true;
 }
 
 bool XO4x4Board::is_win(const bgf::Player<char>& player) const {
@@ -106,6 +125,136 @@ std::vector<bgf::Move<char>> XO4x4Board::get_valid_moves(char symbol) const {
 }
 
 
+// ==================== XO4x4MinimaxPlayer ====================
+
+XO4x4MinimaxPlayer::XO4x4MinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char XO4x4MinimaxPlayer::opponent_symbol() const {
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+
+int XO4x4MinimaxPlayer::evaluate_board(const bgf::Board<char>& sim_board) const {
+    auto matrix = sim_board.get_board_matrix();
+    if (matrix.size() < 4 || matrix[0].size() < 4) return 0;
+
+    char me = this->symbol;
+    char opp = opponent_symbol();
+    int score = 0;
+
+    // All 3-in-a-row windows on the 4x4 grid
+    const std::array<std::array<std::pair<int, int>, 3>, 24> lines = {{
+        // Rows (4 rows x 2 windows)
+        {{{0,0}, {0,1}, {0,2}}}, {{{0,1}, {0,2}, {0,3}}},
+        {{{1,0}, {1,1}, {1,2}}}, {{{1,1}, {1,2}, {1,3}}},
+        {{{2,0}, {2,1}, {2,2}}}, {{{2,1}, {2,2}, {2,3}}},
+        {{{3,0}, {3,1}, {3,2}}}, {{{3,1}, {3,2}, {3,3}}},
+        // Columns (4 cols x 2 windows)
+        {{{0,0}, {1,0}, {2,0}}}, {{{1,0}, {2,0}, {3,0}}},
+        {{{0,1}, {1,1}, {2,1}}}, {{{1,1}, {2,1}, {3,1}}},
+        {{{0,2}, {1,2}, {2,2}}}, {{{1,2}, {2,2}, {3,2}}},
+        {{{0,3}, {1,3}, {2,3}}}, {{{1,3}, {2,3}, {3,3}}},
+        // Diagonals of length 3 (8 windows)
+        {{{0,0}, {1,1}, {2,2}}}, {{{1,1}, {2,2}, {3,3}}},
+        {{{0,2}, {1,1}, {2,0}}}, {{{1,2}, {2,1}, {3,0}}},
+        {{{0,1}, {1,2}, {2,3}}}, {{{1,3}, {2,2}, {3,1}}},
+        {{{0,3}, {1,2}, {2,1}}}, {{{1,0}, {2,1}, {3,2}}}
+    }};
+
+    for (const auto& line : lines) {
+        int my_cnt = 0;
+        int opp_cnt = 0;
+        for (const auto& [r, c] : line) {
+            char cell = matrix[r][c];
+            if (cell == me) ++my_cnt;
+            else if (cell == opp) ++opp_cnt;
+        }
+        if (my_cnt > 0 && opp_cnt == 0) {
+            score += (my_cnt == 2) ? 15 : 3;
+        } else if (opp_cnt > 0 && my_cnt == 0) {
+            score -= (opp_cnt == 2) ? 18 : 3;
+        }
+    }
+
+    return score;
+}
+
+int XO4x4MinimaxPlayer::minimax(
+    bgf::Board<char>& sim_board,
+    int depth,
+    int alpha,
+    int beta,
+    bool is_maximizing) const
+{
+    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    if (sim_board.is_win(self_probe)) return 1000 - depth;
+    if (sim_board.is_win(opp_probe)) return depth - 1000;
+    if (depth >= MAX_DEPTH) return evaluate_board(sim_board);
+
+    if (is_maximizing) {
+        int best = std::numeric_limits<int>::min();
+        auto moves = sim_board.get_valid_moves(this->symbol);
+        if (moves.empty()) return evaluate_board(sim_board);
+
+        for (const auto& move : moves) {
+            if (!sim_board.update_board(move)) continue;
+            int val = minimax(sim_board, depth + 1, alpha, beta, false);
+            sim_board.undo_move(move);
+            best = std::max(best, val);
+            alpha = std::max(alpha, best);
+            if (beta <= alpha) break;
+        }
+        return best;
+    } else {
+        int best = std::numeric_limits<int>::max();
+        auto moves = sim_board.get_valid_moves(opponent_symbol());
+        if (moves.empty()) return evaluate_board(sim_board);
+
+        for (const auto& move : moves) {
+            if (!sim_board.update_board(move)) continue;
+            int val = minimax(sim_board, depth + 1, alpha, beta, true);
+            sim_board.undo_move(move);
+            best = std::min(best, val);
+            beta = std::min(beta, best);
+            if (beta <= alpha) break;
+        }
+        return best;
+    }
+}
+
+std::optional<bgf::Move<char>> XO4x4MinimaxPlayer::choose_move() {
+    const bgf::Board<char>* current_board = this->get_board_ptr();
+    if (!current_board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = current_board->clone();
+    if (!sim_board) return std::nullopt;
+
+    auto candidates = sim_board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+    int alpha = std::numeric_limits<int>::min();
+    int beta = std::numeric_limits<int>::max();
+
+    for (const auto& move : candidates) {
+        if (!sim_board->update_board(move)) continue;
+        int score = minimax(*sim_board, 0, alpha, beta, false);
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+        alpha = std::max(alpha, best_score);
+    }
+
+    return best_move;
+}
+
 // ==================== XOConsoleUI ====================
 
 XO4x4ConsoleUI::XO4x4ConsoleUI()
@@ -121,8 +270,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> XO4x4ConsoleUI::setup_players(
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::AI:
-            std::cout << "No AI is available for this game. A computer player was used instead.\n";
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+            return std::make_shared<XO4x4MinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);

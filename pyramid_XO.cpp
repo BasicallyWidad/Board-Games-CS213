@@ -3,6 +3,7 @@
 #include <iostream>
 #include <limits>
 #include <iomanip>
+#include <utility>
 
 // ==================== XOBoard ====================
 
@@ -28,7 +29,17 @@ bool pyramidBoard::update_board(const bgf::Move<char>& move) {
 }
 
 bool pyramidBoard::undo_move(const bgf::Move<char>& move) {
-    return false;
+    int x = move.get_x();
+    int y = move.get_y();
+    char sym = move.get_symbol();
+
+    if (!in_bounds(x, y) || n_moves <= 0 || board[x][y] != sym) {
+        return false;
+    }
+
+    board[x][y] = BLANK;
+    n_moves--;
+    return true;
 }
 
 bool pyramidBoard::is_win(const bgf::Player<char>& player) const {
@@ -67,6 +78,72 @@ std::vector<bgf::Move<char>> pyramidBoard::get_valid_moves(char symbol) const {
 }
 
 
+// ==================== pyramidMinimaxPlayer ====================
+
+pyramidMinimaxPlayer::pyramidMinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char pyramidMinimaxPlayer::opponent_symbol() const {
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+
+int pyramidMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
+    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    if (sim_board.is_win(self_probe)) return 10 - depth;
+    if (sim_board.is_win(opp_probe)) return depth - 10;
+    if (sim_board.is_draw(self_probe)) return 0;
+
+    if (is_maximizing) {
+        int best_score = std::numeric_limits<int>::min();
+        for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
+            if (!sim_board.update_board(move)) continue;
+            int score = minimax(sim_board, depth + 1, false);
+            sim_board.undo_move(move);
+            best_score = std::max(best_score, score);
+        }
+        return (best_score == std::numeric_limits<int>::min()) ? 0 : best_score;
+    } else {
+        int best_score = std::numeric_limits<int>::max();
+        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
+            if (!sim_board.update_board(move)) continue;
+            int score = minimax(sim_board, depth + 1, true);
+            sim_board.undo_move(move);
+            best_score = std::min(best_score, score);
+        }
+        return (best_score == std::numeric_limits<int>::max()) ? 0 : best_score;
+    }
+}
+
+std::optional<bgf::Move<char>> pyramidMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* current_board = this->get_board_ptr();
+    if (!current_board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = current_board->clone();
+    if (!sim_board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : candidates) {
+        if (!sim_board->update_board(move)) continue;
+        int score = minimax(*sim_board, 0, false);
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+
+    return best_move;
+}
+
 // ==================== XOConsoleUI ====================
 
 pyramidConsoleUI::pyramidConsoleUI()
@@ -82,8 +159,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> pyramidConsoleUI::setup_player
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::AI:
-            std::cout << "No AI is available for this game. A computer player was used instead.\n";
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+            return std::make_shared<pyramidMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
@@ -117,30 +193,27 @@ void pyramidConsoleUI::display_board_matrix(const std::vector<std::vector<char>>
 
     int rows = static_cast<int>(matrix.size());
     int cols = static_cast<int>(matrix[0].size());
+    int width = cell_width + 2;
 
-    auto is_pyramid = [](int r, int c) {
-        if (r == 0) return c == 2;
-        if (r == 1) return c >= 1 && c <= 3;
-        if (r == 2) return c >= 0 && c <= 4;
-        return false;
-    };
-
-    std::cout << "\n    ";
-    for (int j = 0; j < cols; ++j) {
-        std::cout << std::setw(cell_width + 1) << j;
+    std::cout << "\n     ";
+    for (int y = 0; y < cols; ++y) {
+        std::cout << std::setw(width) << y;
     }
     std::cout << "\n";
 
-    for (int i = 0; i < rows; ++i) {
-        std::cout << std::setw(2) << i << "  ";
-        for (int j = 0; j < cols; ++j) {
-            if (is_pyramid(i, j)) {
-                std::cout << "|" << std::setw(cell_width) << matrix[i][j] << "|";
+    for (int x = 0; x < rows; ++x) {
+        std::cout << std::setw(2) << x << "   ";
+        for (int y = 0; y < cols; ++y) {
+            if ((x == 0 && y == 2) || (x == 1 && y >= 1 && y <= 3) || (x == 2 && y >= 0 && y <= 4)) {
+                std::cout << "|" << std::setw(cell_width) << matrix[x][y] << "|";
             } else {
-                std::cout << std::string(cell_width + 2, ' ');
+                std::cout << std::string(width, ' ');
             }
         }
         std::cout << "\n";
+        if (x + 1 < rows) {
+            std::cout << "     " << std::string(cols * width, '-') << "\n";
+        }
     }
     std::cout << std::endl;
 }

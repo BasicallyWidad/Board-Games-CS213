@@ -1,12 +1,11 @@
 #pragma once
- 
+
 #include "BoardGame_Framework.h"
 #include <array>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
-
 
 class XO4x4Board : public bgf::Board<char> {
 private:
@@ -22,7 +21,19 @@ public:
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
 
+class XO4x4MinimaxPlayer : public bgf::Player<char> {
+private:
+    static constexpr int MAX_DEPTH = 4;
+
+    char opponent_symbol() const;
+    int evaluate_board(const bgf::Board<char>& sim_board) const;
+    int minimax(bgf::Board<char>& sim_board, int depth, int alpha, int beta, bool is_maximizing) const;
+
+public:
+    XO4x4MinimaxPlayer(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class XO4x4ConsoleUI : public bgf::ConsoleUI<char> {
