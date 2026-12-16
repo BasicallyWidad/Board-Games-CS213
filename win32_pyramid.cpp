@@ -1,5 +1,3 @@
-#if 0
-
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -387,5 +385,3 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
 
     return static_cast<int>(msg.wParam);
 }
-
-#endif
