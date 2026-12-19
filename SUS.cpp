@@ -24,10 +24,10 @@ int SUS_Board::count_sus_through(int x, int y) const {
     int count = 0;
 
     for (const auto& d : dirs) {
-        // The cell (x, y) can be the 1st, 2nd or 3rd letter of the triple
+        
         for (int k = 0; k < 3; ++k) {
-            int sx = x - k * d[0], sy = y - k * d[1];             // start
-            int ex = sx + 2 * d[0], ey = sy + 2 * d[1];           // end
+            int sx = x - k * d[0], sy = y - k * d[1];             
+            int ex = sx + 2 * d[0], ey = sy + 2 * d[1];           
             if (!in_bounds(sx, sy) || !in_bounds(ex, ey)) continue;
 
             if (board[sx][sy] == 'S' &&
@@ -59,7 +59,7 @@ bool SUS_Board::undo_move(const Move<char>& move) {
 
     if (!in_bounds(x, y) || board[x][y] != s) return false;
 
-    score_ref(s) -= count_sus_through(x, y); // count while the cell is still filled
+    score_ref(s) -= count_sus_through(x, y); 
     board[x][y] = BLANK;
     --n_moves;
     return true;
