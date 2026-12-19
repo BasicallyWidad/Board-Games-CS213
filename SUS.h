@@ -45,7 +45,7 @@ public:
 
 class SUS_UI : public bgf::ConsoleUI<char> {
 private:
-    std::shared_ptr<SUS_Board> board; // used only to print the scores
+    std::shared_ptr<SUS_Board> board; 
 
 public:
     SUS_UI();
