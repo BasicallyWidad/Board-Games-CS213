@@ -26,7 +26,7 @@ public:
 
     bool has_four(char symbol) const;
     bool is_full() const;
-    // Lowest empty row in a column, or -1 if the column is full / invalid
+    
     int lowest_empty_row(int col) const;
 };
 
